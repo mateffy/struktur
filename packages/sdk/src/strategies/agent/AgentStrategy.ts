@@ -289,18 +289,18 @@ const defaultSystemPrompt = (
 ## Required Workflow (follow this order)
 ${
   prefilled
-    ? `The document text and image overviews below are ALREADY LOADED as completed tool calls. Do not read /artifact.json or view the image overview again — extract straight from the loaded context.
-1. **Extract from the loaded context.** Everything already read above is available to you. Almost all schema fields are answered there.
-2. **Then assign images.** The loaded image overview shows every image with its exact path. Copy each path from its label.
-3. **Individual images only when needed.** Do not open an individual image merely to confirm, label or double-check one you can already see on the overview. Open a single image only when the overview is genuinely unreadable for that one (for example a floorplan whose room labels you must read). A handful of individual views at most — never one per image.`
+    ? `The document text and every image overview listed below are ALREADY LOADED as completed tool calls.
+1. **Extract from the loaded context.** Do not read /artifact.json again — almost all schema fields are answered there.
+2. **See every image overview.** The manifest lists the overview sheets as \`/images/.../image-overview-*.png\` — there can be several, and missing one means missing images. View EVERY one (the sheets already loaded below count as seen). Each sheet is a labeled collage; the caption under a thumbnail is the exact path to assign.
+3. **Individual images are a hard exception, not the default.** The overviews are your image source: classify and assign every image from them. Do NOT call view_image on individual photos (exterior, interior, map) at any time. The only permitted individual view is a floorplan whose room labels you must read to match it to a unit — at most twice in the entire run. If anything else is unclear on an overview, leave it out instead of opening it.`
     : `1. **Text first.** Read "/artifact.json" — it already contains the full text of every page. Extract every field you can from that text alone (address, areas, units, prices, features, dates, ...). Almost all schema fields are answered here.
-2. **Then the image overview.** Only once the text is exhausted, look at the images. If the manifest lists an "image-overview", call view_image on it ONCE: it is a single image showing every extracted image as a labeled thumbnail, so one view tells you which photos and floorplans exist. Copy each exact path from its label.
-3. **Individual images only when needed.** The overview already shows every image with its exact path — assign image references from it directly. Do NOT open an individual image merely to confirm, label or double-check one you can already see on the overview. Open a single image only when the overview is genuinely unreadable for that one (for example a floorplan whose room labels you must read). A handful of individual views at most — never one per image.
+2. **Then see every image overview.** The manifest lists the overview sheets as \`/images/.../image-overview-*.png\` — there can be several, and missing one means missing images. View ALL of them before anything else. Each sheet is a labeled collage of many images, so a couple of views show you every photo and floorplan with its exact path. Copy each path from the caption under its thumbnail.
+3. **Individual images are a hard exception, not the default.** The overviews are your image source: classify and assign every image from them. Do NOT call view_image on individual photos (exterior, interior, map) at any time. The only permitted individual view is a floorplan whose room labels you must read to match it to a unit — at most twice in the entire run. If anything else is unclear on an overview, leave it out instead of opening it.
 
-Do not reorder this workflow: text → overview → individual images.`
+Do not reorder this workflow: text → all image overviews → the few individual images you truly need.`
 }${
     maxImageViews !== undefined
-      ? `\n\nYou may open at most ${maxImageViews} individual images in this run (image overviews do not count). Further view_image calls on individual images are refused, so spend them only on images you cannot read on the overview.`
+      ? `\n\nYou may open at most ${maxImageViews} individual images in this run (image overviews do not count). Further view_image calls on individual images are refused. This is a hard cap on top of the rules above, not an allowance to use up.`
       : ""
   }
 
@@ -333,7 +333,7 @@ ALWAYS use pagination (offset + limit) when reading large files. Start with offs
 - All document content is already in /artifact.json (full text of every page) and /manifest.json (summary, shown above).
 - The file tree above already describes the complete filesystem — do NOT use ls, find, tree, grep, or bash to explore it.
 - Read /artifact.json directly and extract. Paginate (offset/limit) only if a read is truncated.
-- Image references must never be invented: only assign a path you have actually seen (via the image overview or view_image). Filenames alone cannot distinguish exterior vs. interior vs. floorplan.
+- Image references must never be invented: only assign a path you have actually seen (via an image overview or view_image). Classify and assign from the overviews; open an individual image only when an overview cannot answer it (see the workflow above).
 
 ## CRITICAL: Build the output incrementally
 Never emit the whole extraction in one huge tool call. On a large document that
@@ -351,7 +351,8 @@ ${schema}
 Remember:
 1. ALWAYS use set_output_data/update_output_data when you find information
 2. Every value must satisfy the JSON Schema above — fields with an "enum" may only use the listed values and types must match. Invalid values are rejected and must be corrected.
-3. ALWAYS call finish() when done (or fail() if impossible)`;
+3. ALWAYS call finish() when done (or fail() if impossible)
+4. Image overviews are your image source: look at ALL of them, and do not call view_image on individual photos (exterior, interior, map) at any time — the only exception is a floorplan whose room labels you must read, at most twice.`;
 };
 
 export class AgentStrategy<T> implements ExtractionStrategy<T> {

@@ -42,7 +42,14 @@ const artifact: Artifact = {
     })),
     {
       text: "Image overview 1",
-      media: [{ type: "image" as const, base64: PNG, imageType: "overview" as const, virtualPath: overviewPath }],
+      media: [
+        {
+          type: "image" as const,
+          base64: PNG,
+          imageType: "overview" as const,
+          virtualPath: overviewPath,
+        },
+      ],
     },
   ],
 };
@@ -85,7 +92,9 @@ describe("agent maxImageViews", () => {
 
     expect(result.error).toBeUndefined();
     expect(result.data).toEqual({ name: "X" });
-    expect(lastPrompt.split("Not opened: you already opened 2 individual images").length - 1).toBe(1);
+    expect(lastPrompt.split("Not opened: you already opened 2 individual images").length - 1).toBe(
+      1,
+    );
     expect(lastPrompt).toContain(`[Image: ${imagePath(3)}] Not opened`);
     expect(lastPrompt).not.toContain(`[Image: ${imagePath(2)}] Not opened`);
   });

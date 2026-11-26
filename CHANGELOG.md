@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **`maxImageViews` caps how many individual images the agent may open.** New `AgentStrategyConfig.maxImageViews` and CLI option `--max-image-views`. Image overview sheets do not count. Calls over the limit are refused with a short note, so the agent keeps going and assigns the remaining images from the overview labels. The limit is stated in the system prompt. Unlimited when unset.
+
+### Fixed
+
+- **Image overview thumbnails no longer overlap.** `pack()` cut a placed cell only out of the free rect it was placed in, so overlapping MaxRects free rects let later thumbnails be drawn over earlier ones and hid their labels. Every placed cell is now cut out of all free rects it intersects, and a cell wider than the sheet gets its own row instead of being dropped (which shifted placements against cells).
+
+### Changed
+
+- **The agent treats the image overviews as its image source, and individual images as a capped exception.** The workflow now says to view *every* overview sheet (there can be several — missing one means missing images) and forbids `view_image` on individual photos outright, with one bounded exception: a floorplan whose room labels must be read, at most twice per run. The previous wording was advisory ("a handful of individual views at most — never one per image"), which models read as licence to open nearly everything: a 14-image document produced 10 individual views and zero overview views. With the new wording the same document opens the overview once and at most the two permitted floorplans.
+
 ## [2.10.1] - 2026-09-25
 
 ### Fixed
