@@ -405,6 +405,12 @@ strategy: agent({
 
 The block is deterministic, so the same document always produces the same prefix and providers can prompt-cache it. Text is cheap to pre-load; images are not — one page image is 1–4 MB of base64 — so the defaults load the image overview only and the total payload is byte-capped.
 
+To limit how many single images the agent opens, use `--max-image-views` (SDK: `maxImageViews`). Image overviews do not count. Calls over the limit are refused, and the agent assigns the remaining images from the overview labels:
+
+```bash
+struktur extract --input ./expose.pdf --schema ./schema.json --max-image-views 8
+```
+
 → [Extraction Strategies](https://struktur.sh/docs/explanation/strategies)
 
 <br />

@@ -112,12 +112,15 @@ $result = $client->extract(new ExtractionRequest(
     reasoningEffort: 'low',     // low|medium|high (OpenRouter thinking models)
     prefill: '300k',            // pre-load up to 300k tokens of document text
     prefillImages: 4,           // plus up to 4 images, image overviews first
+    maxImageViews: 8,           // agent may open at most 8 single images (overviews do not count)
     imagesOutput: '/tmp/images.json', // write image map (path → base64) to a file
     tokens: ['openai' => 'sk-xxx'], // per-request API keys
 ));
 ```
 
 `prefill` hands the agent the document text and image overviews as completed tool calls before its first step, so it does not spend steps discovering them. It is deterministic, so providers can prompt-cache the prefix. Leave it `null` to disable.
+
+`maxImageViews` limits how many single images the agent opens with `view_image`. Image overviews do not count. Further calls are refused, and the agent assigns the remaining images from the overview labels. Leave it `null` for no limit. `0` is a valid limit.
 
 When you pass `tokens`, the SDK prefixes the CLI command with environment variables:
 

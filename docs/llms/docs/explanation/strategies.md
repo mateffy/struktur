@@ -127,6 +127,13 @@ Configuration [#configuration]
     type: '{ textTokens: number; maxImages?: number; maxImageBytes?: number }',
     required: false,
   },
+  maxImageViews: {
+    description:
+      'Maximum single images the agent may open with `view_image` in one run. Image overviews do not count. Further calls are refused with a note, so the agent assigns the rest from the overview labels. The limit is stated in the system prompt.',
+    type: 'number',
+    default: 'unlimited',
+    required: false,
+  },
 }}
 />
 
@@ -149,6 +156,20 @@ const result = await extract({
 ```
 
 The block is deterministic — stable tool-call ids, no timestamps — so the same document always produces the same prefix and providers can prompt-cache it. Images get far less budget than text because a single page image is 1–4 MB of base64; the defaults load the image overview only.
+
+Limiting image views [#limiting-image-views]
+
+Every image the agent opens stays in its context and makes each later step slower. The agent uses the image overviews as its image source and opens a single image only for a floorplan it must read. `maxImageViews` makes this a hard limit:
+
+```ts
+strategy: agent({
+  provider: "openrouter",
+  modelId: "deepseek/deepseek-v4.1-flash",
+  maxImageViews: 8,
+}),
+```
+
+Image overviews do not count toward the limit. When the agent reaches the limit, further `view_image` calls on single images are refused with a note, and the run continues. The CLI option is `--max-image-views`.
 
 Example [#example]
 
