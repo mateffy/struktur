@@ -7,9 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.11.0] - 2026-11-30
+
 ### Added
 
 - **`maxImageViews` caps how many individual images the agent may open.** New `AgentStrategyConfig.maxImageViews` and CLI option `--max-image-views`. Image overview sheets do not count. Calls over the limit are refused with a short note, so the agent keeps going and assigns the remaining images from the overview labels. The limit is stated in the system prompt. Unlimited when unset.
+- **The PHP adapter passes `maxImageViews`.** `ExtractionRequest` gains `maxImageViews` (nullable int, last constructor parameter, so existing named calls keep working). The command builder passes it as `--max-image-views`. `null` omits the option; `0` is passed.
 
 ### Fixed
 
