@@ -455,17 +455,17 @@ describe('Client', function () {
         });
     });
 
-    describe('extractFirstJsonObject', function () {
+    describe('extractLastJsonObject', function () {
         it('extracts single json object', function () {
             $client = new Client();
-            $data = invokePrivateMethod($client, 'extractFirstJsonObject', ['{"key":"value"}']);
+            $data = invokePrivateMethod($client, 'extractLastJsonObject', ['{"key":"value"}']);
 
             expect($data)->toBe(['key' => 'value']);
         });
 
-        it('extracts first json from duplicate output', function () {
+        it('extracts one object from duplicate output', function () {
             $client = new Client();
-            $data = invokePrivateMethod($client, 'extractFirstJsonObject', [
+            $data = invokePrivateMethod($client, 'extractLastJsonObject', [
                 "{\"key\":\"value\"}\n{\"key\":\"value\"}\n"
             ]);
 
@@ -474,7 +474,7 @@ describe('Client', function () {
 
         it('extracts json from mixed output', function () {
             $client = new Client();
-            $data = invokePrivateMethod($client, 'extractFirstJsonObject', [
+            $data = invokePrivateMethod($client, 'extractLastJsonObject', [
                 "log line\n{\"result\":true}\nanother line\n"
             ]);
 
@@ -483,7 +483,7 @@ describe('Client', function () {
 
         it('extracts deeply nested json', function () {
             $client = new Client();
-            $data = invokePrivateMethod($client, 'extractFirstJsonObject', [
+            $data = invokePrivateMethod($client, 'extractLastJsonObject', [
                 '{"a": {"b": {"c": 1}}}'
             ]);
 
@@ -492,26 +492,35 @@ describe('Client', function () {
 
         it('extracts json with braces in strings', function () {
             $client = new Client();
-            $data = invokePrivateMethod($client, 'extractFirstJsonObject', [
+            $data = invokePrivateMethod($client, 'extractLastJsonObject', [
                 '{"text": "a { b } c"}'
             ]);
 
             expect($data)->toBe(['text' => 'a { b } c']);
         });
 
-        it('extracts first valid json from multiple candidates', function () {
+        it('extracts the last valid json from multiple candidates', function () {
             $client = new Client();
-            $data = invokePrivateMethod($client, 'extractFirstJsonObject', [
+            $data = invokePrivateMethod($client, 'extractLastJsonObject', [
                 'garbage {"first":1} more {"second":2}'
             ]);
 
-            expect($data)->toBe(['first' => 1]);
+            expect($data)->toBe(['second' => 2]);
+        });
+
+        it('skips a trailing invalid json object', function () {
+            $client = new Client();
+            $data = invokePrivateMethod($client, 'extractLastJsonObject', [
+                '{"good": "yes"} {"bad": unquoted}'
+            ]);
+
+            expect($data)->toBe(['good' => 'yes']);
         });
 
         it('skips invalid json object and finds next', function () {
             $client = new Client();
             // {"bad": unquoted} is invalid JSON, then a valid one follows
-            $data = invokePrivateMethod($client, 'extractFirstJsonObject', [
+            $data = invokePrivateMethod($client, 'extractLastJsonObject', [
                 '{"bad": unquoted} {"good": "yes"}'
             ]);
 
@@ -520,13 +529,13 @@ describe('Client', function () {
 
         it('throws when no json found', function () {
             $client = new Client();
-            expect(fn () => invokePrivateMethod($client, 'extractFirstJsonObject', ['no json here']))
+            expect(fn () => invokePrivateMethod($client, 'extractLastJsonObject', ['no json here']))
                 ->toThrow(\JsonException::class, 'No valid JSON object found in stdout');
         });
 
         it('throws on empty string', function () {
             $client = new Client();
-            expect(fn () => invokePrivateMethod($client, 'extractFirstJsonObject', ['']))
+            expect(fn () => invokePrivateMethod($client, 'extractLastJsonObject', ['']))
                 ->toThrow(\JsonException::class);
         });
     });
