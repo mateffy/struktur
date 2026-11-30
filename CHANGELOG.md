@@ -17,7 +17,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- **The agent treats the image overviews as its image source, and individual images as a capped exception.** The workflow now says to view *every* overview sheet (there can be several — missing one means missing images) and forbids `view_image` on individual photos outright, with one bounded exception: a floorplan whose room labels must be read, at most twice per run. The previous wording was advisory ("a handful of individual views at most — never one per image"), which models read as licence to open nearly everything: a 14-image document produced 10 individual views and zero overview views. With the new wording the same document opens the overview once and at most the two permitted floorplans.
+- **The agent treats the image overviews as its image source, and individual images as a capped exception.** The workflow now says to view *every* overview sheet (there can be several — missing one means missing images) and to classify and assign every image from them. An individual image may only be opened when a detail the schema needs cannot be read on its thumbnail, and only a few times per run. The previous wording was advisory ("a handful of individual views at most — never one per image"), which models read as licence to open nearly everything: a 14-image document produced 10 individual views and zero overview views. Use `maxImageViews` for a hard limit.
+- **The default agent prompt is domain-neutral.** It no longer names real-estate concepts (buildings, units, floorplans, exterior and interior photos) as rules or examples. Put domain-specific image rules into `outputInstructions`.
 
 ## [2.10.1] - 2026-09-25
 

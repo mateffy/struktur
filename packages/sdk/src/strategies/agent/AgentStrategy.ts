@@ -292,10 +292,10 @@ ${
     ? `The document text and every image overview listed below are ALREADY LOADED as completed tool calls.
 1. **Extract from the loaded context.** Do not read /artifact.json again — almost all schema fields are answered there.
 2. **See every image overview.** The manifest lists the overview sheets as \`/images/.../image-overview-*.png\` — there can be several, and missing one means missing images. View EVERY one (the sheets already loaded below count as seen). Each sheet is a labeled collage; the caption under a thumbnail is the exact path to assign.
-3. **Individual images are a hard exception, not the default.** The overviews are your image source: classify and assign every image from them. Do NOT call view_image on individual photos (exterior, interior, map) at any time. The only permitted individual view is a floorplan whose room labels you must read to match it to a unit — at most twice in the entire run. If anything else is unclear on an overview, leave it out instead of opening it.`
-    : `1. **Text first.** Read "/artifact.json" — it already contains the full text of every page. Extract every field you can from that text alone (address, areas, units, prices, features, dates, ...). Almost all schema fields are answered here.
-2. **Then see every image overview.** The manifest lists the overview sheets as \`/images/.../image-overview-*.png\` — there can be several, and missing one means missing images. View ALL of them before anything else. Each sheet is a labeled collage of many images, so a couple of views show you every photo and floorplan with its exact path. Copy each path from the caption under its thumbnail.
-3. **Individual images are a hard exception, not the default.** The overviews are your image source: classify and assign every image from them. Do NOT call view_image on individual photos (exterior, interior, map) at any time. The only permitted individual view is a floorplan whose room labels you must read to match it to a unit — at most twice in the entire run. If anything else is unclear on an overview, leave it out instead of opening it.
+3. **Individual images are a rare exception, not the default.** The overviews are your image source: classify and assign every image from them. Do not open an individual image to confirm, label or double-check one you can already see on an overview. Open one only when a detail the schema needs cannot be read on its thumbnail (for example small text inside the image), and only a few times in the entire run. If an image is still unclear, leave it out instead of opening it.`
+    : `1. **Text first.** Read "/artifact.json" — it already contains the full text of every page. Extract every field you can from that text alone (names, dates, amounts, addresses, lists, ...). Almost all schema fields are answered here.
+2. **Then see every image overview.** The manifest lists the overview sheets as \`/images/.../image-overview-*.png\` — there can be several, and missing one means missing images. View ALL of them before anything else. Each sheet is a labeled collage of many images, so a couple of views show you every image with its exact path. Copy each path from the caption under its thumbnail.
+3. **Individual images are a rare exception, not the default.** The overviews are your image source: classify and assign every image from them. Do not open an individual image to confirm, label or double-check one you can already see on an overview. Open one only when a detail the schema needs cannot be read on its thumbnail (for example small text inside the image), and only a few times in the entire run. If an image is still unclear, leave it out instead of opening it.
 
 Do not reorder this workflow: text → all image overviews → the few individual images you truly need.`
 }${
@@ -339,7 +339,7 @@ ALWAYS use pagination (offset + limit) when reading large files. Start with offs
 Never emit the whole extraction in one huge tool call. On a large document that
 takes minutes, risks truncation, and gives no visibility into progress.
 1. Call set_output_data once with the top-level fields you already know from the text.
-2. Then add each section with its own update_output_data call — buildings first, then units, then their features, images and floorplans. update_output_data deep-merges, so each call can be small.
+2. Then add each section with its own update_output_data call, for example one nested object or one array at a time. update_output_data deep-merges, so each call can be small.
 3. Keep each call focused: a handful of fields or one section at a time.
 4. Call finish() only once the object is complete.
 
@@ -352,7 +352,7 @@ Remember:
 1. ALWAYS use set_output_data/update_output_data when you find information
 2. Every value must satisfy the JSON Schema above — fields with an "enum" may only use the listed values and types must match. Invalid values are rejected and must be corrected.
 3. ALWAYS call finish() when done (or fail() if impossible)
-4. Image overviews are your image source: look at ALL of them, and do not call view_image on individual photos (exterior, interior, map) at any time — the only exception is a floorplan whose room labels you must read, at most twice.`;
+4. Image overviews are your image source: look at ALL of them, and open an individual image only when a detail the schema needs cannot be read on its thumbnail.`;
 };
 
 export class AgentStrategy<T> implements ExtractionStrategy<T> {

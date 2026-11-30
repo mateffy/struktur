@@ -3660,7 +3660,7 @@ The block is deterministic — stable tool-call ids, no timestamps — so the sa
 
 Limiting image views [#limiting-image-views]
 
-Every image the agent opens stays in its context and makes each later step slower. The agent uses the image overviews as its image source and opens a single image only for a floorplan it must read. `maxImageViews` makes this a hard limit:
+Every image the agent opens stays in its context and makes each later step slower. The agent uses the image overviews as its image source and opens a single image only when a detail cannot be read on its thumbnail. `maxImageViews` makes this a hard limit:
 
 ```ts
 strategy: agent({
