@@ -47,4 +47,24 @@ describe('ArtifactImage', function () {
         expect($image->text)->toBe('');
         expect($image->imageType)->toBe('');
     });
+    it('rounds a fractional page render size to whole pixels', function () {
+        $image = ArtifactImage::fromArray([
+            'type' => ArtifactImage::TYPE_SCREENSHOT,
+            'width' => 1400,
+            'height' => 1979.98,
+            'virtualPath' => '/screenshots/page-1.png',
+        ]);
+
+        expect($image->width)->toBe(1400);
+        expect($image->height)->toBe(1980);
+        expect($image->virtualPath)->toBe('/screenshots/page-1.png');
+        expect($image->raw['height'])->toBe(1979.98);
+    });
+
+    it('keeps a missing or non-numeric size empty', function () {
+        $image = ArtifactImage::fromArray(['type' => ArtifactImage::TYPE_EMBEDDED, 'width' => null, 'height' => 'auto']);
+
+        expect($image->width)->toBeNull();
+        expect($image->height)->toBeNull();
+    });
 });

@@ -62,17 +62,7 @@ class Client
                         page: $c['page'] ?? null,
                         text: $c['text'] ?? null,
                         media: array_map(
-                            fn(array $m) => new Dto\ArtifactImage(
-                                type: $m['type'],
-                                url: $m['url'] ?? null,
-                                base64: $m['base64'] ?? null,
-                                text: $m['text'] ?? null,
-                                width: $m['width'] ?? null,
-                                height: $m['height'] ?? null,
-                                imageType: $m['imageType'] ?? null,
-                                virtualPath: $m['virtualPath'] ?? null,
-                                raw: $m,
-                            ),
+                            fn(array $m) => Dto\ArtifactImage::fromArray($m),
                             $c['media'] ?? []
                         ),
                     ),
