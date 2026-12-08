@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.11.1] - 2026-12-08
+
 ### Fixed
 
 - **The PHP adapter no longer crashes on a fractional page render size.** The CLI can report a screenshot's width or height as a fraction (for example `1979.98` for a PDF page with a non-integer point size), and `ArtifactImage` took only an `int`, so `Client::parse()` threw a `TypeError`. The new `ArtifactImage::fromArray()` rounds the size to whole pixels; the raw value stays in `raw`.
